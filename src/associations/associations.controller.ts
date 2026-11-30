@@ -10,47 +10,47 @@ export class AssociationsController {
         private service: AssociationsService
     ) {}
 
-    @Get() //PERMET DE RECUPERER TOUTES LES ASSOCIATIONS DU TABLEAU
-    getAll(): Association[] {
+    @Get() //PERMET DE RECUPERER TOUTES LES ASSOCIATIONS DE LA BASE DE DONNEES
+    async getAll(): Promise<Association[]> {
         return this.service.getAll();
     }
 
     @Get(':id/members') //PERMET DE RECUPERER LES MEMBRES D'UNE ASSOCIATION AVEC SON ID
-    getMembers(@Param() parameter: any): User[] {
-        const association = this.service.getById(+parameter.id);
-        if (association === undefined) {
+    async getMembers(@Param() parameter: any): Promise<User[]> {
+        const association = await this.service.getById(+parameter.id);
+        if (!association) {
             throw new HttpException(`Could not find an association with the id ${parameter.id}`, HttpStatus.NOT_FOUND); // EN ANGLAIS POUR COLLER AVEC LE MESSAGE D'ERREUR DE USER
         }
         return this.service.getMembers(+parameter.id);
     }
 
     @Get(':id') //PERMET DE RECUPERER UNE ASSOCIATION AVEC SON ID
-    getById(@Param() parameter: any): Association {
-        const association = this.service.getById(+parameter.id);
-        if (association === undefined) {
+    async getById(@Param() parameter: any): Promise<Association> {
+        const association = await this.service.getById(+parameter.id);
+        if (!association) {
             throw new HttpException(`Could not find an association with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
         }
         return association;
     }
 
-    @Post() //PERMET DE RAJOUTER UNE ASSOCIATION DANS LE TABLEAU
-    create(@Body() input: any): Association {
+    @Post() //PERMET DE RAJOUTER UNE ASSOCIATION DANS LA BASE DE DONNEES
+    async create(@Body() input: any): Promise<Association> {
         return this.service.create(input.idUsers, input.name);
     }
 
     @Put(':id') //PERMET DE MODIFIER LES MEMBRES ET/OU LE NOM D'UNE ASSOCIATION
-    update(@Param() parameter: any, @Body() input: any): Association {
-        const association = this.service.getById(+parameter.id);
-        if (association === undefined) {
+    async update(@Param() parameter: any, @Body() input: any): Promise<Association> {
+        const association = await this.service.getById(+parameter.id);
+        if (!association) {
             throw new HttpException(`Could not find an association with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
         }
         return this.service.update(+parameter.id, input.idUsers, input.name);
     }
 
     @Delete(':id') //PERMET DE SUPPRIMER UNE ASSOCIATION AVEC SON ID
-    delete(@Param() parameter: any): boolean {
-        const association = this.service.getById(+parameter.id);
-        if (association === undefined) {
+    async delete(@Param() parameter: any): Promise<boolean> {
+        const association = await this.service.getById(+parameter.id);
+        if (!association) {
             throw new HttpException(`Could not find an association with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
         }
         return this.service.delete(+parameter.id);

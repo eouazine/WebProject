@@ -6,6 +6,10 @@
 # TypeScript build cache
 *.tsbuildinfo
 
+# Database files (data stays local, never committed)
+mydatabase.db
+mydatabase.db.old
+
 # Logs
 logs
 *.log

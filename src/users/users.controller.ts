@@ -9,38 +9,38 @@ export class UsersController {
         private service: UsersService
     ) {}
 
-    @Get() //PERMET DE RECUPERER TOUS LES USERS DU TABLEAU
-    getAll(): User[] {
+    @Get() //PERMET DE RECUPERER TOUS LES USERS DE LA BASE DE DONNEES
+    async getAll(): Promise<User[]> {
         return this.service.getAll();
     }
 
     @Get(':id') //PERMET DE RECUPERER UN USER AVEC SON ID
-    getById(@Param() parameter: any): User {
-        const user = this.service.getById(+parameter.id);
-        if (user === undefined) {
+    async getById(@Param() parameter: any): Promise<User> {
+        const user = await this.service.getById(+parameter.id);
+        if (!user) {
             throw new HttpException(`Could not find a user with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
         }
         return user;
     }
 
-    @Post() //PERMET DE RAJOUTER UN USER DANS LE TABLEAU
-    create(@Body() input: any): User {
+    @Post() //PERMET DE RAJOUTER UN USER DANS LA BASE DE DONNEES
+    async create(@Body() input: any): Promise<User> {
         return this.service.create(input.lastname, input.firstname, input.age);
     }
 
     @Put(':id') //PERMET DE MODIFIER LE NOM, LE PRENOM ET/OU L'AGE D'UN USER
-    update(@Param() parameter: any, @Body() input: any): User {
-        const user = this.service.getById(+parameter.id);
-        if (user === undefined) {
+    async update(@Param() parameter: any, @Body() input: any): Promise<User> {
+        const user = await this.service.getById(+parameter.id);
+        if (!user) {
             throw new HttpException(`Could not find a user with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
         }
         return this.service.update(+parameter.id, input.firstname, input.lastname, input.age);
     }
 
     @Delete(':id') //PERMET DE SUPPRIMER UN USER AVEC SON ID
-    delete(@Param() parameter: any): boolean {
-        const user = this.service.getById(+parameter.id);
-        if (user === undefined) {
+    async delete(@Param() parameter: any): Promise<boolean> {
+        const user = await this.service.getById(+parameter.id);
+        if (!user) {
             throw new HttpException(`Could not find a user with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
         }
         return this.service.delete(+parameter.id);

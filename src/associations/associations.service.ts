@@ -1,59 +1,56 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { Association } from './association.entity';
 import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
-
-const associations: Association[] = [
-    {
-        id: 0,
-        idUsers: [0],
-        name: "Association ISATI 67"
-    }
-]
 
 @Injectable()
 export class AssociationsService {
 
     constructor(
+        @InjectRepository(Association)
+        private repository: Repository<Association>,
         private service: UsersService
     ) {}
 
-    //PERMET DE RECUPERER TOUTES LES ASSOCIATIONS DU TABLEAU
-    getAll(): Association[] {
-        return associations;
+    //PERMET DE RECUPERER TOUTES LES ASSOCIATIONS DE LA BASE DE DONNEES
+    getAll(): Promise<Association[]> {
+        return this.repository.find();
     }
 
     //PERMET DE RECUPERER UNE ASSOCIATION AVEC SON ID
-    getById(id: number): Association {
-        return associations.filter(association => association.id === id)[0];
+    getById(id: number): Promise<Association> {
+        return this.repository.findOneBy({ id: id });
     }
 
-    //PERMET DE RAJOUTER UNE ASSOCIATION DANS LE TABLEAU
-    create(idUsers: number[], name: string): Association {
-        const newAssociation = { id: associations.length, idUsers: idUsers, name: name };
-        associations.push(newAssociation);
-        return newAssociation;
+    //PERMET DE RAJOUTER UNE ASSOCIATION DANS LA BASE DE DONNEES
+    async create(idUsers: number[], name: string): Promise<Association> {
+        const users = await Promise.all(idUsers.map(idUser => this.service.getById(idUser)));
+        const newAssociation = this.repository.create({ users: users, name: name });
+        return this.repository.save(newAssociation);
     }
 
     //PERMET DE MODIFIER LES MEMBRES ET/OU LE NOM D'UNE ASSOCIATION
-    update(id: number, idUsers: number[], name: string): Association {
-        const association = this.getById(id);
-        if (idUsers !== undefined) association.idUsers = idUsers;
+    async update(id: number, idUsers: number[], name: string): Promise<Association> {
+        const association = await this.getById(id);
+        if (idUsers !== undefined) {
+            association.users = await Promise.all(idUsers.map(idUser => this.service.getById(idUser)));
+        }
         if (name !== undefined) association.name = name;
-        return association;
+        return this.repository.save(association);
     }
 
     //PERMET DE SUPPRIMER UNE ASSOCIATION AVEC SON ID
-    delete(id: number): boolean {
-        const association = this.getById(id);
-        associations.splice(associations.indexOf(association), 1);
+    async delete(id: number): Promise<boolean> {
+        await this.repository.delete(id);
         return true;
     }
 
     //PERMET DE RECUPERER LES MEMBRES D'UNE ASSOCIATION AVEC SON ID
-    getMembers(id: number): User[] {
-        const association = this.getById(id);
-        return association.idUsers.map(idUser => this.service.getById(idUser));
+    async getMembers(id: number): Promise<User[]> {
+        const association = await this.getById(id);
+        return association.users;
     }
 
 }
