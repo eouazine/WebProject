@@ -1,7 +1,10 @@
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { User } from './user.entity';
+import { UserInput } from './user.input';
 import { UsersService } from './users.service';
 
+@ApiTags('users') //REGROUPE TOUS LES ENDPOINTS DE CE CONTROLEUR SOUS LE TAG users DANS LA DOC SWAGGER
 @Controller('users')
 export class UsersController {
 
@@ -24,12 +27,12 @@ export class UsersController {
     }
 
     @Post() //PERMET DE RAJOUTER UN USER DANS LA BASE DE DONNEES
-    async create(@Body() input: any): Promise<User> {
+    async create(@Body() input: UserInput): Promise<User> {
         return this.service.create(input.lastname, input.firstname, input.age);
     }
 
     @Put(':id') //PERMET DE MODIFIER LE NOM, LE PRENOM ET/OU L'AGE D'UN USER
-    async update(@Param() parameter: any, @Body() input: any): Promise<User> {
+    async update(@Param() parameter: any, @Body() input: UserInput): Promise<User> {
         const user = await this.service.getById(+parameter.id);
         if (!user) {
             throw new HttpException(`Could not find a user with the id ${parameter.id}`, HttpStatus.NOT_FOUND);
