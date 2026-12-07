@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core';
+import helmet from 'helmet'; //AJOUTE DES HEADERS HTTP DE SECURITE AUX REPONSES DU SERVEUR
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'; //IMPORT DES CLASSES QUI SERVENT A GENERER LA DOC SWAGGER
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.use(helmet()); //ACTIVE LES HEADERS DE SECURITE (MASQUE AUSSI LE X-POWERED-BY EXPRESS)
 
   //CONFIGURATION DES INFOS GENERALES QUI S'AFFICHENT EN HAUT DE LA PAGE SWAGGER
   const config = new DocumentBuilder()

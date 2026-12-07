@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { User } from './user.entity';
 
 @Injectable()
@@ -21,9 +22,10 @@ export class UsersService {
         return this.repository.findOneBy({ id: id });
     }
 
-    //PERMET DE RAJOUTER UN USER DANS LA BASE DE DONNEES
-    create(lastname: string, firstname: string, age: number): Promise<User> {
-        const newUser = this.repository.create({ lastname: lastname, firstname: firstname, age: age });
+    //PERMET DE RAJOUTER UN USER DANS LA BASE DE DONNEES (LE MOT DE PASSE EST HASHE AVANT D'ETRE STOCKE)
+    async create(lastname: string, firstname: string, age: number, password: string): Promise<User> {
+        const hash = await bcrypt.hash(password, 10); //10 = NOMBRE DE TOURS DE SALAGE
+        const newUser = this.repository.create({ lastname: lastname, firstname: firstname, age: age, password: hash });
         return this.repository.save(newUser);
     }
 

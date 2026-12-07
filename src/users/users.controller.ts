@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { ApiTags } from '@nestjs/swagger';
 import { User } from './user.entity';
 import { UserInput } from './user.input';
@@ -12,11 +13,13 @@ export class UsersController {
         private service: UsersService
     ) {}
 
+    @UseGuards(AuthGuard('jwt')) //PROTEGE L'ENDPOINT : IL FAUT UN TOKEN JWT VALIDE DANS LE HEADER AUTHORIZATION
     @Get() //PERMET DE RECUPERER TOUS LES USERS DE LA BASE DE DONNEES
     async getAll(): Promise<User[]> {
         return this.service.getAll();
     }
 
+    @UseGuards(AuthGuard('jwt')) //PROTEGE L'ENDPOINT : IL FAUT UN TOKEN JWT VALIDE DANS LE HEADER AUTHORIZATION
     @Get(':id') //PERMET DE RECUPERER UN USER AVEC SON ID
     async getById(@Param() parameter: any): Promise<User> {
         const user = await this.service.getById(+parameter.id);
@@ -28,7 +31,7 @@ export class UsersController {
 
     @Post() //PERMET DE RAJOUTER UN USER DANS LA BASE DE DONNEES
     async create(@Body() input: UserInput): Promise<User> {
-        return this.service.create(input.lastname, input.firstname, input.age);
+        return this.service.create(input.lastname, input.firstname, input.age, input.password);
     }
 
     @Put(':id') //PERMET DE MODIFIER LE NOM, LE PRENOM ET/OU L'AGE D'UN USER
